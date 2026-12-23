@@ -4,7 +4,7 @@
   Google Apps Script + Google Sheets
 */
 
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyuTpqOhyxHDQatsZU_sIPfMheJ5psZydLkgSLZDPmRlWfGgZ_TMGGku-EkA2eyBc7j9A/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwH1JaJrik6drA3ii9bVzaKt7i06pSp1LsL1jRwASlsV85gsJ6vhprEK6d4tUR6BUrEfw/exec";
 
 const modal = document.getElementById('registerModal');
 const form = document.getElementById('registrationForm');
