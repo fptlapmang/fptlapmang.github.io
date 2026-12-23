@@ -5,7 +5,7 @@
   3. The browser posts form-encoded data to a hidden iframe because Apps Script
      ContentService responses do not provide a dependable cross-origin fetch response.
 */
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXMFMDxZ551puyBKSNQF3m6DgURUAo-9BErqDA2ovOeIlmhJDeD8eOp1ZmYq_flOskBw/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwWMQfLOn27AbgCZG-rpK9kDigMxnL3XWsCDumnXovFN7GjWBGanJEJWYhcXHRFouwBhQ/exec";
 
 const modal = document.getElementById('registerModal');
 const form = document.getElementById('registrationForm');
@@ -43,16 +43,30 @@ document.getElementById('closeModal').addEventListener('click', closeForm);
 modal.addEventListener('click', e => { if (e.target.dataset.close === 'true') closeForm(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeForm(); });
 
-submissionFrame.addEventListener('load', () => {
+// Receive the real result from Apps Script. Checking only iframe 'load' can
+// incorrectly show success even when the server rejected the request.
+window.addEventListener('message', event => {
+  if (event.source !== submissionFrame.contentWindow) return;
+  if (!event.data || event.data.type !== 'fpt-registration-result') return;
   if (!pendingSubmission) return;
+
   pendingSubmission = false;
   clearTimeout(submissionTimer);
-  statusBox.textContent = 'Yêu cầu đã được gửi. Cảm ơn bạn! Thông tin sẽ được ghi nhận để liên hệ tư vấn.';
-  statusBox.className = 'form-status success';
-  form.reset();
-  document.getElementById('sourceInput').value = source;
   submitBtn.disabled = false;
   submitBtn.innerHTML = 'Gửi đăng ký <span>→</span>';
+
+  if (event.data.status === 'SUCCESS') {
+    statusBox.textContent = 'Yêu cầu đã được gửi thành công. Cảm ơn bạn!';
+    statusBox.className = 'form-status success';
+    form.reset();
+    document.getElementById('sourceInput').value = source;
+    setTimeout(closeForm, 2000);
+  } else {
+    statusBox.textContent = event.data.status === 'INVALID'
+      ? 'Thông tin gửi chưa hợp lệ. Vui lòng kiểm tra lại.'
+      : 'Chưa thể lưu yêu cầu. Vui lòng thử lại sau.';
+    statusBox.className = 'form-status error';
+  }
 });
 
 form.addEventListener('submit', e => {
@@ -68,7 +82,8 @@ form.addEventListener('submit', e => {
   }
 
   const phone = form.elements.phone.value.replace(/[\s().-]/g, '');
-  if (!/^(0|\+84)[0-9]{8,10}$/.test(phone)) {
+  form.elements.phone.value = phone;
+  if (!/^(0\d{9,10}|\+84\d{8,9})$/.test(phone)) {
     statusBox.textContent = 'Vui lòng kiểm tra lại số điện thoại.';
     statusBox.classList.add('error');
     form.elements.phone.focus();

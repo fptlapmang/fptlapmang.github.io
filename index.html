@@ -83,16 +83,15 @@
         <input type="hidden" name="source" id="sourceInput">
         <div class="hp-field" aria-hidden="true"><label>Để trống ô này</label><input name="website" tabindex="-1" autocomplete="off"></div>
         <div class="field"><label for="fullName">Họ và tên <em>*</em></label><input id="fullName" name="fullName" autocomplete="name" placeholder="Nhập họ và tên" required maxlength="100"></div>
-        <div class="field"><label for="phone">Số điện thoại <em>*</em></label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Nhập số điện thoại" required maxlength="20"></div>
+        <div class="field"><label for="phone">Số điện thoại <em>*</em></label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="numeric" placeholder="Nhập số điện thoại" required maxlength="13"></div>
         <div class="field"><label for="address">Địa chỉ lắp đặt <em>*</em></label><textarea id="address" name="address" rows="3" placeholder="Số nhà, phường/xã, tỉnh/thành phố" required maxlength="500"></textarea></div>
-        <div class="hp-field" aria-hidden="true"><label>Không điền ô này<input name="website" tabindex="-1" autocomplete="off"></label></div>
         <p class="form-note">Bạn sẽ nhận được cuộc gọi lại từ nhân viên của chúng tôi trong vòng 30 phút.</p>
         <button class="submit-btn" id="submitBtn" type="submit">Gửi đăng ký <span>→</span></button>
         <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
       </form>
     </section>
   </div>
+  <iframe name="submissionFrame" id="submissionFrame" title="Kết quả gửi đăng ký" hidden></iframe>
   <script src="assets/app.js"></script>
-<iframe name="submissionFrame" id="submissionFrame" title="Kết quả gửi đăng ký" hidden></iframe>
 </body>
 </html>

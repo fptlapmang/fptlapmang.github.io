@@ -1,62 +1,68 @@
-FPT REGISTRATION - FREE STATIC WEBSITE + GOOGLE SHEETS
-======================================================
+FPT REGISTRATION - GITHUB PAGES + GOOGLE SHEETS
+================================================
 
-PACKAGE CONTENTS
-- index.html and assets/: static website for GitHub Pages
-- Code.gs: Google Apps Script backend to receive registration requests
-- NO PHP, NO Composer, NO Gmail SMTP, NO Telegram
-- Data is saved in your Google Sheet.
+IMPORTANT: Upload the full package contents to the ROOT of the GitHub
+repository. Keep the assets folder structure.
 
-A. CREATE GOOGLE SHEET
-1. Open https://sheets.google.com and create a blank spreadsheet.
-2. Name it: FPT - DANH SACH DANG KY
-3. The configured sheet tab must be named exactly DangKy. Apps Script creates headers automatically.
-4. Copy the spreadsheet ID from its URL:
-   https://docs.google.com/spreadsheets/d/SPREADSHEET_ID/edit
+GOOGLE SHEET STRUCTURE
+----------------------
+The Apps Script writes these columns:
+A. Thời gian đăng ký
+B. Họ và tên
+C. Số điện thoại (plain text; keeps the leading 0)
+D. Địa chỉ lắp đặt
+E. Gói cước
+F. Kết quả (default: Chưa tư vấn)
 
-B. DEPLOY GOOGLE APPS SCRIPT
-1. Open https://script.google.com and create a New project.
-2. Replace the default code with the contents of Code.gs in this package.
-3. Replace PASTE_GOOGLE_SHEET_ID_HERE with your spreadsheet ID.
-4. SHEET_NAME is already set to DangKy in the supplied Code.gs.
-5. Click Deploy > New deployment > Select type: Web app.
-6. Execute as: Me.
-7. Who has access: Anyone.
-8. Deploy and authorize access to the spreadsheet when prompted.
-9. Copy the Web app URL. It must end in /exec.
+Column F has a dropdown:
+- Chưa tư vấn
+- OK
+- Not OK
 
-C. CONNECT THE WEBSITE TO APPS SCRIPT
-The current Apps Script Web App URL is already configured in assets/app.js.
+The old "website-truc-tiep" source value is no longer written to column F.
+Existing source strings found in column F are migrated to "Chưa tư vấn".
+Existing OK / Not OK values are preserved.
 
-D. PUBLISH ON GITHUB PAGES
-1. Sign in to https://github.com and create a Public repository named:
-   fpt-registration
-2. Upload the CONTENTS of the folder fpt-registration-demo-sharp
-   (index.html must be at the repository root; do not upload the enclosing folder).
-3. Commit the files.
-4. Open repository Settings > Pages.
-5. Under Build and deployment choose Deploy from a branch.
-6. Select branch main and folder /(root), then Save.
-7. Wait for GitHub Pages to publish. Your site URL will look like:
-   https://YOUR-GITHUB-USERNAME.github.io/fpt-registration/
+SETUP / UPDATE APPS SCRIPT
+--------------------------
+1. Open the existing Google Apps Script project connected to your Sheet.
+2. Replace ALL code in the script editor with Code.gs from this package.
+3. Confirm SPREADSHEET_ID matches your Google Sheet ID.
+4. Confirm SHEET_NAME is exactly "DangKy".
+5. Save the project.
+6. Select function setupSheet and click Run once; authorize if requested.
+7. Click Deploy > Manage deployments.
+8. Click the pencil icon on the existing Web App deployment.
+9. Under Version, choose New version, then click Deploy.
+10. Keep Execute as: Me and Who has access: Anyone.
+11. Keep the same /exec Web App URL in assets/app.js. If you create a NEW
+    deployment instead of editing the existing one, update APPS_SCRIPT_URL
+    in assets/app.js to the new /exec URL.
 
-E. TEST BEFORE SHARING
-1. Open the published website in a private/incognito window.
-2. Select a package, enter your own test name, phone and address.
-3. Submit once.
-4. Open the Google Sheet and confirm a new row appears.
-5. If the row does not appear, check the Apps Script Executions page and verify:
-   - The Apps Script deployment URL in app.js is the /exec URL.
-   - Web app access is Anyone.
-   - The script was redeployed after code changes.
-   - Spreadsheet ID and tab name are correct.
+IMPORTANT: Saving code is NOT enough. You must deploy a New version.
 
-IMPORTANT LIMITATIONS AND SECURITY
-- GitHub Pages hosts static files only; it does not run PHP.
-- The Apps Script Web App endpoint is public so visitors can submit without Google sign-in.
-- The honeypot and input validation reduce basic spam but do not prevent all automated abuse.
-- Apps Script and Google Sheets have quotas and are not a high-volume CRM.
-- Do not collect sensitive personal data. Restrict sharing permissions on the Sheet.
-- Anyone with the Sheet link should NOT be given access unless necessary.
-- This is an independent request form, not an official FPT Telecom website. Use brand assets only if authorized.
-- Do not promise a fixed callback time unless you can consistently meet it.
+UPDATE GITHUB PAGES
+-------------------
+Upload/replace these files at repository root:
+- index.html
+- Code.gs (for reference; GitHub does not execute this file)
+- assets/app.js
+- assets/style.css and all existing assets
+
+Commit changes to branch main. GitHub Pages should use main / (root).
+
+TEST
+----
+1. Open https://fptlapmang.github.io/ in an Incognito window.
+2. Press Ctrl+F5 to bypass cache.
+3. Submit a test phone number beginning with 0.
+4. Confirm the website reports successful submission.
+5. Check the new row in DangKy: column C must retain the leading 0;
+   column F must show "Chưa tư vấn" with a dropdown.
+6. Change the dropdown to OK or Not OK after consultation.
+
+Existing phone values that were already stored as numbers without the leading
+zero cannot be reliably reconstructed automatically. Only new submissions
+will be saved as text with the leading zero preserved.
+
+This is an independent registration demo, not an official FPT Telecom website.
