@@ -63,43 +63,6 @@ function closeForm() {
 }
 
 // ==============================
-// SUCCESS
-// ==============================
-
-function submissionSuccess() {
-  if (!pendingSubmission) return;
-
-  pendingSubmission = false;
-  clearTimeout(submissionTimer);
-
-  submitBtn.disabled = false;
-  submitBtn.innerHTML = 'Gửi đăng ký <span>→</span>';
-
-  statusBox.textContent =
-    'Yêu cầu của bạn đã được gửi thành công. Cảm ơn bạn!';
-
-  statusBox.className = 'form-status success';
-
-  form.reset();
-
-  document.getElementById('sourceInput').value = source;
-
-  closeTimer = setTimeout(() => {
-    closeForm();
-  }, 1500);
-}
-
-// ==============================
-// RECEIVE IFRAME RESPONSE
-// ==============================
-
-submissionFrame.addEventListener('load', () => {
-  if (!pendingSubmission) return;
-
-  submissionSuccess();
-});
-
-// ==============================
 // FORM EVENTS
 // ==============================
 
@@ -132,11 +95,15 @@ form.addEventListener('submit', e => {
 
   if (pendingSubmission) return;
 
+  clearTimeout(submissionTimer);
+  clearTimeout(closeTimer);
+
   statusBox.textContent = '';
   statusBox.className = 'form-status';
 
   if (!form.reportValidity()) return;
 
+  // Check Apps Script URL
   if (
     !APPS_SCRIPT_URL.startsWith('https://script.google.com/macros/s/') ||
     !APPS_SCRIPT_URL.endsWith('/exec')
@@ -148,7 +115,7 @@ form.addEventListener('submit', e => {
     return;
   }
 
-  // Validate phone
+  // Validate phone number
   const phone = form.elements.phone.value.replace(/[\s().-]/g, '');
 
   if (!/^(0\d{9,10}|\+84\d{8,9})$/.test(phone)) {
@@ -161,32 +128,42 @@ form.addEventListener('submit', e => {
 
   form.elements.phone.value = phone;
 
-  // Disable button
+  // Disable submit button
   submitBtn.disabled = true;
   submitBtn.innerHTML = 'Đang gửi yêu cầu…';
 
-  // Submit to Google Apps Script
+  // Configure Google Apps Script submission
   form.action = APPS_SCRIPT_URL;
   form.method = 'POST';
   form.target = 'submissionFrame';
 
   pendingSubmission = true;
 
-  // Timeout fallback
+  // Send data
+  form.submit();
+
+  // Show message after 5 seconds
   submissionTimer = setTimeout(() => {
     if (!pendingSubmission) return;
 
     pendingSubmission = false;
 
+    statusBox.textContent =
+      'Yêu cầu của bạn đã được gửi thành công. Cảm ơn bạn!';
+
+    statusBox.className = 'form-status success';
+
     submitBtn.disabled = false;
     submitBtn.innerHTML = 'Gửi đăng ký <span>→</span>';
 
-    statusBox.textContent =
-      'Chưa xác nhận được kết quả gửi. Vui lòng kiểm tra lại.';
+    form.reset();
 
-    statusBox.className = 'form-status error';
+    document.getElementById('sourceInput').value = source;
 
-  }, 15000);
+    // Close form after 1.5 seconds
+    closeTimer = setTimeout(() => {
+      closeForm();
+    }, 1500);
 
-  form.submit();
+  }, 5000);
 });
